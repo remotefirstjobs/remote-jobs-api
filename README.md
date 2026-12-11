@@ -120,7 +120,7 @@ job page, with the standard library only.
 
 ## Data terms and credit
 
-The API is free under the rules it returns in `_README_`:
+The API is free under the rules of the API page:
 
 - Credit Remote First Jobs as the source and link each job to its `url` on Remote First Jobs.
 - Do not submit these jobs to third-party websites such as LinkedIn Jobs or Google Jobs, do not pass them on
