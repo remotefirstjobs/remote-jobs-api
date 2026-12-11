@@ -134,7 +134,8 @@ as soon as they go live. The job data stays under the [Remote First Jobs terms](
 
 Questions and reports go through the [contact page](https://remotefirstjobs.com/contact-us).
 
-Previously JobsCollider: links to the old repo and site redirect here.
+Remote First Jobs was previously called JobsCollider. Links to the old repo redirect here, and jobscollider.com
+links redirect to remotefirstjobs.com.
 
 ## License
 
