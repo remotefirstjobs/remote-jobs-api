@@ -21,7 +21,7 @@
 ## Quick start
 
 ```bash
-curl "https://remotefirstjobs.com/api/search-jobs?query=python&category=software-development"
+curl "https://remotefirstjobs.com/api/search-jobs?query=python&category=software_development"
 ```
 
 You get the newest matching jobs back as JSON, 100 a page.
