@@ -1,0 +1,198 @@
+openapi: 3.1.0
+info:
+  title: Remote Jobs API
+  version: 1.0.0
+  summary: Free remote jobs as JSON, no key.
+  description: |
+    The newest remote jobs from company career pages on Remote First Jobs.
+    Jobs reach the free API 24 hours after they go live on the site. Each page holds up to
+    100 jobs, pages 0 to 4. Responses are cached for 10 minutes.
+
+    Credit Remote First Jobs as the source and link each job to its `url`. Do not submit
+    these jobs to third-party websites, pass them on as a feed or dataset, or resell them.
+  termsOfService: https://remotefirstjobs.com/terms
+  contact:
+    name: Remote First Jobs
+    url: https://remotefirstjobs.com/contact-us
+  license:
+    name: MIT
+    identifier: MIT
+externalDocs:
+  description: API page with the rules and the paid plans
+  url: https://remotefirstjobs.com/jobs-api
+servers:
+  - url: https://remotefirstjobs.com
+tags:
+  - name: jobs
+    description: Search remote jobs.
+paths:
+  /api/search-jobs:
+    get:
+      operationId: searchJobs
+      summary: Search remote jobs
+      description: Returns the newest matching jobs that went live at least 24 hours ago, newest first.
+      tags: [jobs]
+      security: []
+      parameters:
+        - name: query
+          in: query
+          description: Full-text search, for example `python` or `react engineer`.
+          schema:
+            type: string
+          example: python
+        - name: category
+          in: query
+          description: One job category. Hyphens are read as underscores, so `software-development` also works.
+          schema:
+            $ref: '#/components/schemas/Category'
+          example: software_development
+        - name: page
+          in: query
+          description: Page number, 100 jobs a page.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 4
+            default: 0
+      responses:
+        '200':
+          description: One page of jobs.
+          headers:
+            Cache-Control:
+              description: Shared caches keep the response for 10 minutes.
+              schema:
+                type: string
+                example: public,max-age=0,s-maxage=600,stale-while-revalidate=60
+            Access-Control-Allow-Origin:
+              description: Sent as `*` when the request carries an Origin header.
+              schema:
+                type: string
+                example: '*'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchJobsResponse'
+        '400':
+          description: A parameter is invalid, for example a page above 4 or an unknown category.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                kind: invalid_argument
+                message: page must be between 0 and 4
+components:
+  schemas:
+    Category:
+      type: string
+      enum:
+        - software_development
+        - cybersecurity
+        - customer_service
+        - design
+        - marketing
+        - sales
+        - product
+        - business
+        - data
+        - devops
+        - finance_legal
+        - human_resources
+        - qa
+        - writing
+        - project_management
+        - all_others
+    SearchJobsResponse:
+      type: object
+      required: [_README_, page, jobs_count, jobs]
+      properties:
+        _README_:
+          type: string
+          description: The usage rules, as plain text.
+        page:
+          type: integer
+          description: The page that was asked for.
+        jobs_count:
+          type: integer
+          description: Number of jobs on this page.
+        jobs:
+          type: [array, 'null']
+          description: The jobs, newest first; null when nothing matches.
+          items:
+            $ref: '#/components/schemas/Job'
+    Job:
+      type: object
+      required:
+        - id
+        - url
+        - company_name
+        - company_logo
+        - title
+        - category
+        - seniority
+        - description
+        - salary_min
+        - salary_max
+        - locations
+        - published_at
+      properties:
+        id:
+          type: string
+          description: Job ID.
+          example: senior-software-engineer-backend-trust-infra-890277
+        url:
+          type: string
+          format: uri
+          description: The job page on Remote First Jobs. Link each job here.
+          example: https://remotefirstjobs.com/companies/affirm/jobs/senior-software-engineer-backend-trust-infra-890277
+        company_name:
+          type: string
+          example: Affirm
+        company_logo:
+          type: [string, 'null']
+          format: uri
+          description: Logo URL, null when the company has none.
+        title:
+          type: string
+          example: Senior Software Engineer, Backend (Trust Infra)
+        category:
+          description: Job category, empty when unknown.
+          anyOf:
+            - $ref: '#/components/schemas/Category'
+            - const: ''
+        seniority:
+          type: string
+          description: Seniority level, empty when unknown.
+          enum: [intern, entry_level, middle, senior, staff, principal, manager, director, executive, '']
+        description:
+          type: string
+          description: The full job description as HTML.
+        salary_min:
+          type: [integer, 'null']
+          description: Yearly pay in US dollars; 0 or null when the job lists none.
+          example: 195000
+        salary_max:
+          type: [integer, 'null']
+          description: Yearly pay in US dollars; 0 or null when the job lists none.
+          example: 255000
+        locations:
+          type: array
+          maxItems: 3
+          description: Up to 3 countries.
+          items:
+            type: string
+          example: [United States]
+        published_at:
+          type: string
+          description: When the job went live, as YYYY-MM-DDTHH:MM:SS with no time zone.
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+          example: '2026-11-27T22:30:10'
+    Error:
+      type: object
+      required: [kind, message]
+      properties:
+        kind:
+          type: string
+          example: invalid_argument
+        message:
+          type: string
