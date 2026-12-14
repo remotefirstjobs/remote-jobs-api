@@ -6,6 +6,8 @@ All notable changes to this repo are in this file. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 
 - `openapi.yaml`: an OpenAPI 3.1 description of `GET /api/search-jobs`.
@@ -18,4 +20,5 @@ All notable changes to this repo are in this file. The format follows
 - README rewritten from what the endpoint serves: 100 jobs a page, pages 0 to 4, jobs at least 24 hours old,
   responses cached for 10 minutes.
 
-[Unreleased]: https://github.com/remotefirstjobs/remote-jobs-api/commits/main
+[Unreleased]: https://github.com/remotefirstjobs/remote-jobs-api/compare/v1.0.0...main
+[1.0.0]: https://github.com/remotefirstjobs/remote-jobs-api/releases/tag/v1.0.0
